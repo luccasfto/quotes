@@ -31,14 +31,19 @@ export function HistoryChart({ speakers }: { speakers: any[] }) {
   const speakerCounts: Record<string, number> = {}
 
   allHistory.forEach((entry: any) => {
-    const existing = chartData.find((d) => d.timestamp === entry.timestamp)
+    const date = new Date(entry.timestamp).toLocaleDateString('pt-BR')
+    const existing = chartData.find((d) => d.timestamp === date)
     const speakerName = speakers.find((s) => s.id === entry.speaker_id)?.name || 'Unknown'
 
+    // Sempre sobrescreve com o último valor encontrado para aquele dia (assumindo ordem cronológica)
+    // Se o array já vier ordenado por timestamp asc, o último valor processado será o do fim do dia.
     if (existing) {
       existing[speakerName] = entry.count
     } else {
+      // Inicializa com os valores conhecidos até então (para manter linha contínua) ou começa do zero?
+      // Simples: conta do dia.
       chartData.push({
-        timestamp: new Date(entry.timestamp).toLocaleTimeString('pt-BR'),
+        timestamp: date,
         [speakerName]: entry.count,
       })
     }

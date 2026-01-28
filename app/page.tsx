@@ -22,7 +22,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const { data: speakers = [], mutate: mutateUsers } = useSWR(
+  const { data: speakers = [], mutate: mutateUsers } = useSWR<Speaker[]>(
     '/api/speakers',
     fetcher,
     { refreshInterval: 2000 }
@@ -85,19 +85,39 @@ export default function Dashboard() {
     }
   }
 
+  const handleReset = async () => {
+    if (!confirm('Tem certeza? Isso zerará TODOS os contadores e o histórico.')) return
+
+    try {
+      await fetch('/api/reset', { method: 'POST' })
+      mutateUsers()
+    } catch (error) {
+      console.error('Error resetting:', error)
+    }
+  }
+
   const sortedSpeakers = [...speakers].sort((a, b) => b.current_count - a.current_count)
 
   return (
     <div className="min-h-screen bg-background p-6 dark">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">
-            É não, é?
-          </h1>
-          <p className="text-muted-foreground">
-            Gerencie contadores de falas e acompanhe o histórico em tempo real
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h1 className="text-4xl font-bold text-foreground mb-2">
+              É não, é?
+            </h1>
+            <p className="text-muted-foreground">
+              Gerencie contadores de falas e acompanhe o histórico em tempo real
+            </p>
+          </div>
+          <Button
+            onClick={handleReset}
+            variant="destructive"
+            size="sm"
+          >
+            Resetar Tudo
+          </Button>
         </div>
 
         {/* Add Speaker Section */}
